@@ -5,6 +5,9 @@ cuda_binary(
     srcs = ["add.cu"],
     copts = ["-std=c++17", "-O3", "-arch=sm_89", "-Xcompiler", "-fopenmp"],
     linker_flags = ["-lgomp"],
+    deps = [
+        "//third-party:cccl",
+    ],
 )
 
 cuda_binary(
