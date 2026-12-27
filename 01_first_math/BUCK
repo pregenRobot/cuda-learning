@@ -11,4 +11,7 @@ cuda_binary(
     name = "add_gpu",
     srcs = ["add.cu"],
     copts = ["-std=c++17", "-O3", "-arch=sm_89", "-DUSE_GPU"],
+    deps = [
+        "//third-party:cccl",
+    ],
 )

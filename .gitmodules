@@ -1,0 +1,6 @@
+[submodule "cccl"]
+	path = cccl
+	url = https://github.com/NVIDIA/cccl.git
+[submodule "third-party/cccl"]
+	path = third-party/cccl
+	url = https://github.com/NVIDIA/cccl.git

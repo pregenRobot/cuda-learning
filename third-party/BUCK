@@ -1,0 +1,49 @@
+# third-party/BUCK
+
+prebuilt_cxx_library(
+    name = "libcudacxx",
+    header_only = True,
+    exported_headers = {
+        h.removeprefix("cccl/libcudacxx/include/"): h
+        for h in glob(["cccl/libcudacxx/include/**/*"], exclude = ["**/*.md", "**/CMakeLists.txt"])
+    },
+    header_namespace = "",
+    visibility = ["PUBLIC"],
+)
+
+prebuilt_cxx_library(
+    name = "cub",
+    header_only = True,
+    exported_headers = {
+        h.removeprefix("cccl/cub/"): h
+        for h in glob(["cccl/cub/cub/**/*"])
+    },
+    header_namespace = "",
+    exported_deps = [":libcudacxx"],
+    visibility = ["PUBLIC"],
+)
+
+prebuilt_cxx_library(
+    name = "thrust",
+    header_only = True,
+    exported_headers = {
+        h.removeprefix("cccl/thrust/"): h
+        for h in glob(["cccl/thrust/thrust/**/*"])
+    },
+    header_namespace = "",
+    exported_deps = [
+        ":cub",
+        ":libcudacxx",
+    ],
+    visibility = ["PUBLIC"],
+)
+
+cxx_library(
+    name = "cccl",
+    exported_deps = [
+        ":cub",
+        ":libcudacxx",
+        ":thrust",
+    ],
+    visibility = ["PUBLIC"],
+)
