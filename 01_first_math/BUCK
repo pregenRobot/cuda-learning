@@ -1,0 +1,14 @@
+load("//defs:cuda.bzl", "cuda_binary")
+
+cuda_binary(
+    name = "add_cpu",
+    srcs = ["add.cu"],
+    copts = ["-std=c++17", "-O3", "-arch=sm_89", "-Xcompiler", "-fopenmp"],
+    linker_flags = ["-lgomp"],
+)
+
+cuda_binary(
+    name = "add_gpu",
+    srcs = ["add.cu"],
+    copts = ["-std=c++17", "-O3", "-arch=sm_89", "-DUSE_GPU"],
+)
