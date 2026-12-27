@@ -1,11 +1,28 @@
-load("@prelude//toolchains:cxx.bzl", "system_cxx_toolchain")
 load("@prelude//toolchains:genrule.bzl", "system_genrule_toolchain")
 load("@prelude//toolchains:python.bzl", "system_python_bootstrap_toolchain")
+load(":toolchain.bzl", "cuda_cxx_toolchain")
 
-system_cxx_toolchain(
+# Buck hands compilers @argsfiles, which nvcc cannot read; this wrapper
+# expands them and drops host-only flags before exec'ing real nvcc.
+sh_binary(
+    name = "nvcc_wrapper",
+    main = "nvcc_wrapper.py",
+)
+
+# Host C/C++ via gcc/g++; .cu sources via nvcc (see toolchain.bzl).
+# CUDA flags here apply to every .cu compile; per-target flags such as
+# -DUSE_GPU or -O3 still go in the target's compiler_flags.
+cuda_cxx_toolchain(
     name = "cxx",
-    compiler = "gcc",
-    linker = "gcc",
+    cuda_compiler = ":nvcc_wrapper",
+    cuda_flags = [
+        "-std=c++17",
+        "-arch=sm_89",
+        "-Xcompiler",
+        "-fPIC",
+    ],
+    cxx_flags = ["-std=c++17"],
+    link_flags = ["-L/usr/local/cuda/lib64"],
     visibility = ["PUBLIC"],
 )
 

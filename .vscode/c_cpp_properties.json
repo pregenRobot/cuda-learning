@@ -2,14 +2,31 @@
     "configurations": [
         {
             "name": "Linux",
+            "compileCommands": "${workspaceFolder}/compile_commands.json",
             "includePath": [
-                "${workspaceFolder}/**"
+                "${workspaceFolder}",
+                "${workspaceFolder}/third-party/cccl/thrust",
+                "${workspaceFolder}/third-party/cccl/cub",
+                "${workspaceFolder}/third-party/cccl/libcudacxx/include",
+                "${workspaceFolder}/third-party/**",
+                "/usr/local/cuda/include"
             ],
+            "browse": {
+                "path": [
+                    "${workspaceFolder}",
+                    "${workspaceFolder}/third-party/cccl/thrust",
+                    "${workspaceFolder}/third-party/cccl/cub",
+                    "${workspaceFolder}/third-party/cccl/libcudacxx/include",
+                    "${workspaceFolder}/third-party/**",
+                    "/usr/local/cuda/include"
+                ],
+                "limitSymbolsToIncludedHeaders": true
+            },
             "defines": [
                 "USE_GPU"
             ],
-            "compilerPath": "/usr/bin/gcc",
-            "cStandard": "gnu23",
+            "compilerPath": "/usr/bin/g++",
+            "cStandard": "gnu17",
             "cppStandard": "gnu++17",
             "intelliSenseMode": "linux-gcc-x64"
         }

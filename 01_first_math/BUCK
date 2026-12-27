@@ -1,20 +1,15 @@
-load("//defs:cuda.bzl", "cuda_binary")
-
-cuda_binary(
-    name = "add_cpu",
+cxx_binary(
+    name = "add",
     srcs = ["add.cu"],
-    copts = ["-std=c++17", "-O3", "-arch=sm_89", "-Xcompiler", "-fopenmp"],
-    linker_flags = ["-lgomp"],
+    compiler_flags = [
+        "-O3",
+        "-DUSE_GPU",
+    ],
     deps = [
         "//third-party:cccl",
     ],
-)
-
-cuda_binary(
-    name = "add_gpu",
-    srcs = ["add.cu"],
-    copts = ["-std=c++17", "-O3", "-arch=sm_89", "-DUSE_GPU"],
-    deps = [
-        "//third-party:cccl",
+    # After the object files on the link line, unlike linker_flags.
+    binary_linker_flags = [
+        "-lcudart",
     ],
 )

@@ -1,0 +1,24 @@
+# Fallback flags for files with no compile_commands.json entry yet
+# (standalone headers, brand-new sources). Targets built by Buck get
+# exact flags from compile_commands.json instead; regenerate it with
+# tools/gen_compile_commands.py after adding targets.
+CompileFlags:
+  Add:
+    # Editor-only: parse the host pass of .cu files.
+    - --cuda-host-only
+    - -std=c++17
+    - -isystem
+    - /usr/local/cuda/include
+    - -isystem
+    - third-party/cccl/thrust
+    - -isystem
+    - third-party/cccl/cub
+    - -isystem
+    - third-party/cccl/libcudacxx/include
+
+Diagnostics:
+  # clang's frontend reports this inside libstdc++'s stl_vector.h when it
+  # instantiates std::vector in a CUDA file, while g++/nvcc accept the same
+  # code. The Buck build is authoritative, so hide this one false positive.
+  Suppress:
+    - typename_nested_not_found

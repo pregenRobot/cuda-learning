@@ -1,1 +1,25 @@
-buck-out/v2/art-bxl/prelude/73935cfdf926208e/cxx/tools/compilation_database.bxl/__generate__/7214ae8d59423cd5/compile_commands.json
+[
+  {
+    "directory": "/home/tamimazmain/Documents/cuda-learning",
+    "file": "01_first_math/add.cu",
+    "arguments": [
+      "/usr/local/cuda/bin/nvcc",
+      "-isystem",
+      "/usr/local/cuda/include",
+      "-std=c++17",
+      "--cuda-gpu-arch=sm_89",
+      "-Xcompiler",
+      "-fPIC",
+      "-isystem",
+      "buck-out/v2/art/root/third-party/__cub__/ce8351f64295a8df/buck-headers",
+      "-isystem",
+      "buck-out/v2/art/root/third-party/__libcudacxx__/fad47ff1b1da80f3/buck-headers",
+      "-isystem",
+      "buck-out/v2/art/root/third-party/__thrust__/e994c8cd7b72e707/buck-headers",
+      "-O3",
+      "-DUSE_GPU",
+      "-c",
+      "01_first_math/add.cu"
+    ]
+  }
+]
