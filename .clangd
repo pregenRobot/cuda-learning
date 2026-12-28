@@ -4,8 +4,15 @@
 # tools/gen_compile_commands.py after adding targets.
 CompileFlags:
   Add:
-    # Editor-only: parse the host pass of .cu files.
-    - --cuda-host-only
+    # Editor-only: parse .cu files as host C++, not CUDA. Clang's CUDA
+    # frontend (clang 21 + gcc 15 libstdc++/CCCL headers) fails nested
+    # allocator-type lookups (typename_nested_not_found) in otherwise
+    # valid code, cascading into bogus member/overload errors. nvcc
+    # remains the authoritative build; this only affects the editor.
+    # Trade-off: kernel launch syntax (<<< >>>) is not understood in
+    # this mode, so files that launch kernels need CUDA-mode parsing.
+    - -x
+    - c++
     - -std=c++17
     - -isystem
     - /usr/local/cuda/include
@@ -15,10 +22,3 @@ CompileFlags:
     - third-party/cccl/cub
     - -isystem
     - third-party/cccl/libcudacxx/include
-
-Diagnostics:
-  # clang's frontend reports this inside libstdc++'s stl_vector.h when it
-  # instantiates std::vector in a CUDA file, while g++/nvcc accept the same
-  # code. The Buck build is authoritative, so hide this one false positive.
-  Suppress:
-    - typename_nested_not_found
