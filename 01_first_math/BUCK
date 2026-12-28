@@ -1,6 +1,6 @@
 cxx_binary(
     name = "add",
-    srcs = ["add.cu"],
+    srcs = ["add.cu", "print_results.cpp"],
     compiler_flags = [
         "-O3",
         "-DUSE_GPU",

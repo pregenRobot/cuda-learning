@@ -16,12 +16,12 @@ cuda_cxx_toolchain(
     name = "cxx",
     cuda_compiler = ":nvcc_wrapper",
     cuda_flags = [
-        "-std=c++17",
+        "-std=c++23",
         "-arch=sm_89",
         "-Xcompiler",
         "-fPIC",
     ],
-    cxx_flags = ["-std=c++17"],
+    cxx_flags = ["-std=c++23"],
     link_flags = ["-L/usr/local/cuda/lib64"],
     visibility = ["PUBLIC"],
 )

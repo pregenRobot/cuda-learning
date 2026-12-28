@@ -2,23 +2,29 @@
 # (standalone headers, brand-new sources). Targets built by Buck get
 # exact flags from compile_commands.json instead; regenerate it with
 # tools/gen_compile_commands.py after adding targets.
+#
+# Parse mode is split by file kind, because clang 21's CUDA frontend
+# mangles libstdc++/CCCL host headers (std::format, allocator nested
+# types) while its C++ frontend handles them cleanly, and only CUDA
+# mode knows device code and builtin variables:
+#   .cpp/.h  -> host C++ (std::println, std::vector, iostream live here)
+#   .cu/.cuh -> CUDA, both passes (kernels, threadIdx, <<< >>> here)
+# Keep host-only facilities out of .cu files; call them from .cpp.
 CompileFlags:
   Add:
-    # Editor-only: parse .cu files as host C++, not CUDA. Clang's CUDA
-    # frontend (clang 21 + gcc 15 libstdc++/CCCL headers) fails nested
-    # allocator-type lookups (typename_nested_not_found) in otherwise
-    # valid code, cascading into bogus member/overload errors. nvcc
-    # remains the authoritative build; this only affects the editor.
-    # Trade-off: kernel launch syntax (<<< >>>) is not understood in
-    # this mode, so files that launch kernels need CUDA-mode parsing.
     - -x
     - c++
-    - -std=c++17
+    - -std=c++23
     - -isystem
     - /usr/local/cuda/include
-    - -isystem
-    - third-party/cccl/thrust
-    - -isystem
-    - third-party/cccl/cub
-    - -isystem
-    - third-party/cccl/libcudacxx/include
+    # No third-party -isystem paths here: Buck targets get CCCL headers
+    # from compile_commands.json (buck-headers tree). Adding the
+    # third-party/cccl copies as well makes clangd see two definitions
+    # of the same CCCL headers and report ODR violations.
+---
+If:
+  PathMatch: .*\.cuh?$
+CompileFlags:
+  Add:
+    - -x
+    - cuda
